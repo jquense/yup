@@ -1,5 +1,5 @@
 import { describe, it, expect, test } from 'vitest';
-import { string, number, object, tuple, mixed } from '../src';
+import { string, number, object, tuple, mixed, reach } from '../src';
 
 describe('Array types', () => {
   describe('casting', () => {
@@ -72,6 +72,17 @@ describe('Array types', () => {
   });
 
   describe('validation', () => {
+    it('should reject indexes outside the tuple schema when resolving a path', () => {
+      const schema = tuple([string(), number()]);
+
+      expect(() => reach(schema, '[2]')).toThrow(
+        'Yup.reach cannot resolve a tuple item at index: 2',
+      );
+      expect(() => schema.validateSyncAt('[2]', ['a', 1, true])).toThrow(
+        'Yup.reach cannot resolve a tuple item at index: 2',
+      );
+    });
+
     test.each([
       ['required', undefined, tuple([mixed()]).required()],
       ['required', null, tuple([mixed()]).required()],
