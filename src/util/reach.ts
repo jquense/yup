@@ -31,6 +31,12 @@ export function getIn<C = any>(
         throw new Error(
           `Yup.reach cannot implicitly index into a tuple type. the path part "${lastPartDebug}" must contain an index to the tuple element, e.g. "${lastPartDebug}[0]"`,
         );
+      if (isTuple && idx >= schema.spec.types.length) {
+        throw new Error(
+          `Yup.reach cannot resolve a tuple item at index: ${idx}, in the path: ${path}. ` +
+            'The tuple schema does not contain an item at that index.',
+        );
+      }
       if (value && idx >= value.length) {
         throw new Error(
           `Yup.reach cannot resolve an array item at index: ${_part}, in the path: ${path}. ` +
