@@ -6,6 +6,7 @@ import {
   number,
   bool,
   array,
+  tuple,
   object,
   ref,
   lazy,
@@ -175,6 +176,64 @@ describe('Object types', () => {
           port: number().strict().integer(),
         }).validate({ port: 'asdad' }),
       ).rejects.toThrowError();
+    });
+
+    it('should allow opting out of strict() on nested fields', async () => {
+      let inst = object({
+        date: date().strict(false).required(),
+        endDate: date().strict(false).min(ref('date')).required(),
+        strictNum: number(),
+        nested: object({
+          looseNum: number().strict(false),
+          strictStr: string(),
+        }),
+        items: array().of(number().strict(false)),
+        pair: tuple([number().strict(false).required(), string().required()]),
+      })
+        .noUnknown()
+        .strict();
+
+      const input = {
+        date: '2020-01-01T00:00:00.000Z',
+        endDate: '2020-01-02T00:00:00.000Z',
+        strictNum: 42,
+        nested: { looseNum: '7', strictStr: 'ok' },
+        items: ['1', 2],
+        pair: ['9', 'ok'],
+      };
+
+      const validated = await inst.validate(input);
+
+      expect(validated.date).toEqual(new Date('2020-01-01T00:00:00.000Z'));
+      expect(validated.endDate).toEqual(new Date('2020-01-02T00:00:00.000Z'));
+      expect(validated.strictNum).toBe(42);
+      expect(validated.nested).toEqual({ looseNum: 7, strictStr: 'ok' });
+      expect(validated.items).toEqual([1, 2]);
+      expect(validated.pair).toEqual([9, 'ok']);
+      expect(input.date).toBe('2020-01-01T00:00:00.000Z');
+      expect(input.nested.looseNum).toBe('7');
+      expect(input.pair[0]).toBe('9');
+
+      await expect(
+        inst.validate({
+          ...input,
+          strictNum: '42',
+        }),
+      ).rejects.toThrowError(/must be a `number` type/);
+
+      await expect(
+        inst.validate({
+          ...input,
+          nested: { looseNum: '7', strictStr: 123 },
+        }),
+      ).rejects.toThrowError(/must be a `string` type/);
+
+      await expect(
+        inst.validate({
+          ...input,
+          notExpectedField: 'nope',
+        }),
+      ).rejects.toThrowError(/notExpectedField/);
     });
 
     it('should handle custom validation', async () => {

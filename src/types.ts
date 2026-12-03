@@ -110,4 +110,6 @@ export interface NestedTestConfig {
   parentPath: string | undefined;
   key?: string;
   index?: number;
+  parentStrict?: boolean;
+  onResult?: (value: unknown) => void;
 }

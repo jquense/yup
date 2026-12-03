@@ -115,6 +115,8 @@ export default class ArraySchema<
     let originalValue =
       options.originalValue != null ? options.originalValue : _value;
 
+    const isStrict = Boolean(options.strict ?? this.spec.strict);
+
     super._validate(_value, options, panic, (arrayErrors, value) => {
       if (!recursive || !innerType || !this._typeCheck(value)) {
         next(arrayErrors, value);
@@ -123,27 +125,42 @@ export default class ArraySchema<
 
       originalValue = originalValue || value;
 
+      let resultValue = value;
+      const ensureCloned = () => {
+        if (resultValue === _value) {
+          resultValue = [...value] as NonNullable<TIn>;
+        }
+        return resultValue;
+      };
+
       // #950 Ensure that sparse array empty slots are validated
       let tests: RunTest[] = new Array(value.length);
       for (let index = 0; index < value.length; index++) {
         tests[index] = innerType!.asNestedTest({
           options,
           index,
-          parent: value,
+          parent: resultValue,
           parentPath: options.path,
           originalParent: options.originalValue ?? _value,
+          parentStrict: isStrict,
+          onResult: (validatedItem) => {
+            if (validatedItem !== resultValue[index]) {
+              ensureCloned()[index] = validatedItem;
+            }
+          },
         });
       }
 
       this.runTests(
         {
-          value,
+          value: resultValue,
           tests,
           originalValue: options.originalValue ?? _value,
           options,
         },
         panic,
-        (innerTypeErrors) => next(innerTypeErrors.concat(arrayErrors), value),
+        (innerTypeErrors) =>
+          next(innerTypeErrors.concat(arrayErrors), resultValue),
       );
     });
   }

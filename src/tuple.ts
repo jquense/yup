@@ -134,6 +134,8 @@ export default class TupleSchema<
   ) {
     let itemTypes = this.spec.types;
 
+    const isStrict = Boolean(options.strict ?? this.spec.strict);
+
     super._validate(_value, options, panic, (tupleErrors, value) => {
       // intentionally not respecting recursive
       if (!this._typeCheck(value)) {
@@ -141,26 +143,41 @@ export default class TupleSchema<
         return;
       }
 
+      let resultValue = value;
+      const ensureCloned = () => {
+        if (resultValue === _value) {
+          resultValue = [...value] as NonNullable<TType>;
+        }
+        return resultValue;
+      };
+
       let tests: RunTest[] = [];
       for (let [index, itemSchema] of itemTypes.entries()) {
         tests[index] = itemSchema!.asNestedTest({
           options,
           index,
-          parent: value,
+          parent: resultValue,
           parentPath: options.path,
           originalParent: options.originalValue ?? _value,
+          parentStrict: isStrict,
+          onResult: (validatedItem) => {
+            if (validatedItem !== resultValue[index]) {
+              ensureCloned()[index] = validatedItem;
+            }
+          },
         });
       }
 
       this.runTests(
         {
-          value,
+          value: resultValue,
           tests,
           originalValue: options.originalValue ?? _value,
           options,
         },
         panic,
-        (innerTypeErrors) => next(innerTypeErrors.concat(tupleErrors), value),
+        (innerTypeErrors) =>
+          next(innerTypeErrors.concat(tupleErrors), resultValue),
       );
     });
   }
