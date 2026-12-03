@@ -244,6 +244,8 @@ export default class ObjectSchema<
     options.__validating = true;
     options.originalValue = originalValue;
 
+    const isStrict = Boolean(options.strict ?? this.spec.strict);
+
     super._validate(_value, options, panic, (objectErrors, value) => {
       if (!recursive || !isObject(value)) {
         next(objectErrors, value);
@@ -251,6 +253,14 @@ export default class ObjectSchema<
       }
 
       originalValue = originalValue || value;
+
+      let resultValue = value;
+      const ensureCloned = () => {
+        if (resultValue === _value) {
+          resultValue = { ...value };
+        }
+        return resultValue;
+      };
 
       let tests = [] as Test[];
       for (let key of this._nodes) {
@@ -260,22 +270,65 @@ export default class ObjectSchema<
           continue;
         }
 
+        let fieldParentStrict = isStrict;
+
+        if (isStrict) {
+          const resolvedField = field.resolve({
+            value: resultValue[key],
+            context: options.context,
+            parent: resultValue,
+          });
+
+          if (
+            resolvedField instanceof Schema &&
+            resolvedField.spec.strict === false
+          ) {
+            const castFieldValue = resolvedField.cast(resultValue[key], {
+              ...options,
+              path: (options.path ? `${options.path}.` : '') + key,
+              parent: resultValue,
+              originalValue: originalValue[key],
+              value: resultValue[key],
+              key,
+              assert: false,
+              __validating: true,
+            } as any);
+
+            if (
+              castFieldValue !== resultValue[key] ||
+              (castFieldValue !== undefined && !(key in resultValue))
+            ) {
+              ensureCloned()[key] = castFieldValue;
+            }
+            fieldParentStrict = false;
+          }
+        }
+
         tests.push(
           field.asNestedTest({
             options,
             key,
-            parent: value,
+            parent: resultValue,
             parentPath: options.path,
             originalParent: originalValue,
+            parentStrict: fieldParentStrict,
+            onResult: (validatedFieldValue) => {
+              if (validatedFieldValue !== resultValue[key]) {
+                ensureCloned()[key] = validatedFieldValue;
+              }
+            },
           }),
         );
       }
 
       this.runTests(
-        { tests, value, originalValue, options },
+        { tests, value: resultValue, originalValue, options },
         panic,
         (fieldErrors) => {
-          next(fieldErrors.sort(this._sortErrors).concat(objectErrors), value);
+          next(
+            fieldErrors.sort(this._sortErrors).concat(objectErrors),
+            resultValue,
+          );
         },
       );
     });

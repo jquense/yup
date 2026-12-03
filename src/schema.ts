@@ -202,7 +202,6 @@ export default abstract class Schema<
 
     this.spec = {
       strip: false,
-      strict: false,
       abortEarly: true,
       recursive: true,
       disableStackTrace: false,
@@ -357,7 +356,7 @@ export default abstract class Schema<
     return {
       ...options,
       from: options.from || [],
-      strict: options.strict ?? this.spec.strict,
+      strict: options.strict ?? this.spec.strict ?? false,
       abortEarly: options.abortEarly ?? this.spec.abortEarly,
       recursive: options.recursive ?? this.spec.recursive,
       disableStackTrace:
@@ -534,6 +533,8 @@ export default abstract class Schema<
     parentPath,
     originalParent,
     options,
+    parentStrict,
+    onResult,
   }: NestedTestConfig): RunTest {
     const k = key ?? index;
     if (k == null) {
@@ -545,7 +546,8 @@ export default abstract class Schema<
 
     const testOptions = {
       ...options,
-      // Nested validations fields are always strict:
+      // Nested validations fields are always strict unless the parent skipped
+      // casting because it was strict and this field explicitly opted out:
       //    1. parent isn't strict so the casting will also have cast inner values
       //    2. parent is strict in which case the nested values weren't cast either
       strict: true,
@@ -563,8 +565,16 @@ export default abstract class Schema<
           : (parentPath ? `${parentPath}.` : '') + key,
     };
 
-    return (_: any, panic, next) =>
-      this.resolve(testOptions)._validate(value, testOptions, panic, next);
+    return (_: any, panic, next) => {
+      const resolved = this.resolve(testOptions);
+      if (parentStrict && resolved.spec.strict === false) {
+        testOptions.strict = false;
+      }
+      resolved._validate(value, testOptions, panic, (errs, validatedValue) => {
+        if (onResult) onResult(validatedValue);
+        next(errs);
+      });
+    };
   }
 
   validate(
