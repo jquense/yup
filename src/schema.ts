@@ -558,7 +558,7 @@ export default abstract class Schema<
       // index: undefined,
       [isIndex ? 'index' : 'key']: k,
       path:
-        isIndex || k.includes('.')
+        isIndex || /[.[\]]/.test(k)
           ? `${parentPath || ''}[${isIndex ? k : `"${k}"`}]`
           : (parentPath ? `${parentPath}.` : '') + key,
     };
