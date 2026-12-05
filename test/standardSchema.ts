@@ -143,6 +143,24 @@ test('issues path is an array of property paths', async () => {
   );
 });
 
+test('distinguishes a literal bracketed field name from an array element', async () => {
+  const schema = object({
+    contacts: array(string().email('array email')),
+    'contacts[0]': string().email('literal email'),
+  });
+  const result = await schema['~standard'].validate({
+    contacts: ['invalid'],
+    'contacts[0]': 'invalid',
+  });
+
+  expect(result.issues).toEqual(
+    expect.arrayContaining([
+      { message: 'array email', path: ['contacts', '0'] },
+      { message: 'literal email', path: ['contacts[0]'] },
+    ]),
+  );
+});
+
 test('should clone correctly when using modifiers', async () => {
   const schema = string().required();
   const testValue = '';
