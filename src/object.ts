@@ -6,6 +6,7 @@ import { Flags, Maybe, SetFlag, ToggleDefault, UnsetFlag } from './util/types';
 import { object as locale } from './locale';
 import sortFields from './util/sortFields';
 import sortByKeyOrder from './util/sortByKeyOrder';
+import didCastValueChange from './util/didCastValueChange';
 import { DefaultThunk, InternalOptions, ISchema, Message } from './types';
 import type { Defined, NotNull, _ } from './util/types';
 import Reference from './Reference';
@@ -217,7 +218,7 @@ export default class ObjectSchema<
 
       if (
         exists !== prop in intermediateValue ||
-        intermediateValue[prop] !== inputValue
+        didCastValueChange(inputValue, intermediateValue[prop])
       ) {
         isChanged = true;
       }
