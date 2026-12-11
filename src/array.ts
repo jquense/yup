@@ -324,4 +324,4 @@ export default interface ArraySchema<
   strip(
     enabled?: true,
   ): ArraySchema<TIn, TContext, TDefault, SetFlag<TFlags, 's'>>;
-  }
+}
