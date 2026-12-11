@@ -1,6 +1,7 @@
 import { describe, it, expect, test, vi } from 'vitest';
 import {
   string,
+  mixed,
   number,
   object,
   array,
@@ -11,6 +12,20 @@ import {
 
 describe('Array types', () => {
   describe('casting', () => {
+    it.each([0, -0])('should preserve a cast that flips zero %p', (input) => {
+      const scalar = number().transform(() => -input);
+
+      expect(array().of(scalar).cast([input])![0]).toBe(-input);
+    });
+
+    it('should still copy a container with an unchanged NaN', () => {
+      const input = [NaN];
+      const result = array().of(mixed()).cast(input);
+
+      expect(result).not.toBe(input);
+      expect(result![0]).toBeNaN();
+    });
+
     it('should parse json strings', () => {
       expect(array().json().cast('[2,3,5,6]')).toEqual([2, 3, 5, 6]);
     });
