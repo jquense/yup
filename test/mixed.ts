@@ -160,6 +160,27 @@ describe('Mixed Types ', () => {
     );
   });
 
+  it('should not throw when printing a circular value', async () => {
+    let value: any = { name: 'test' };
+    value.self = value;
+
+    expect(string().strict().isValidSync(value)).toBe(false);
+    await expect(string().strict().validate(value)).rejects.toThrowError(
+      /\[Circular\]/,
+    );
+  });
+
+  it('should print a shared reference that is not circular', async () => {
+    let shared = { name: 'test' };
+
+    await expect(
+      string().strict().validate({ first: shared, second: shared }),
+    ).rejects.toThrowError(/"first"[\s\S]*"second"/);
+    await expect(
+      string().strict().validate({ first: shared, second: shared }),
+    ).rejects.not.toThrowError(/\[Circular\]/);
+  });
+
   it('should allow function messages', async () => {
     await expect(
       string()
