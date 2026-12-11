@@ -1,3 +1,4 @@
+import didCastValueChange from './util/didCastValueChange';
 import isSchema from './util/isSchema';
 import printValue from './util/printValue';
 import parseJson from './util/parseJson';
@@ -89,7 +90,7 @@ export default class ArraySchema<
 
       });
       
-      if (castElement !== v) {
+      if (didCastValueChange(v, castElement)) {
         isChanged = true;
       }
 

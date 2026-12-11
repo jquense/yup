@@ -3,6 +3,20 @@ import { string, number, object, tuple, mixed } from '../src';
 
 describe('Array types', () => {
   describe('casting', () => {
+    it.each([0, -0])('should preserve a cast that flips zero %p', (input) => {
+      const scalar = number().transform(() => -input);
+
+      expect(tuple([scalar]).cast([input])![0]).toBe(-input);
+    });
+
+    it('should still copy a container with an unchanged NaN', () => {
+      const input = [NaN];
+      const result = tuple([mixed()]).cast(input);
+
+      expect(result).not.toBe(input);
+      expect(result![0]).toBeNaN();
+    });
+
     it('should failed casts return input', () => {
       expect(
         tuple([number(), number()]).cast('asfasf', { assert: false }),

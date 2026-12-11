@@ -1,5 +1,6 @@
 // @ts-ignore
 
+import didCastValueChange from './util/didCastValueChange';
 import type {
   AnyObject,
   DefaultThunk,
@@ -119,7 +120,7 @@ export default class TupleSchema<
         value: value[idx],
         index: idx,
       });
-      if (castElement !== value[idx]) isChanged = true;
+      if (didCastValueChange(value[idx], castElement)) isChanged = true;
       return castElement;
     });
 

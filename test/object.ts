@@ -19,6 +19,27 @@ import { validationErrorWithMessages } from './helpers';
 
 describe('Object types', () => {
   describe('casting', () => {
+    it.each([0, -0])('should preserve a cast that flips zero %p', (input) => {
+      const scalar = number().transform(() => -input);
+
+      expect(object({ n: scalar }).cast({ n: input }).n).toBe(-input);
+    });
+
+    it('should materialize an unchanged NaN returned by a getter', () => {
+      const input = {
+        get n() {
+          return NaN;
+        },
+      };
+      const result = object({ n: mixed() }).cast(input);
+
+      expect(result).not.toBe(input);
+      expect(Object.getOwnPropertyDescriptor(result, 'n')).toHaveProperty(
+        'value',
+        NaN,
+      );
+    });
+
     let createInst = () =>
       object({
         num: number(),
