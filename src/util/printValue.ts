@@ -37,11 +37,25 @@ export default function printValue(value: any, quoteStrings?: boolean) {
   let result = printSimpleValue(value, quoteStrings);
   if (result !== null) return result;
 
+  let ancestors: any[] = [];
+
   return JSON.stringify(
     value,
     function (key, value) {
       let result = printSimpleValue(this[key], quoteStrings);
       if (result !== null) return result;
+
+      if (typeof value === 'object' && value !== null) {
+        while (
+          ancestors.length > 0 &&
+          ancestors[ancestors.length - 1] !== this
+        ) {
+          ancestors.pop();
+        }
+        if (ancestors.includes(value)) return '[Circular]';
+        ancestors.push(value);
+      }
+
       return value;
     },
     2,
