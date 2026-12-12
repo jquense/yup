@@ -125,6 +125,20 @@ describe('date-time', () => {
       const expected = Date.UTC(2001, 1, 3, 4, 5, 6, 7);
       expect(result).toBe(expected);
     });
+    test('sub-3-digit fractional seconds', () => {
+      expect(parseIsoDate('2001-02-03T04:05:06.5Z')).toBe(
+        Date.UTC(2001, 1, 3, 4, 5, 6, 500),
+      );
+      expect(parseIsoDate('2001-02-03T04:05:06.05Z')).toBe(
+        Date.UTC(2001, 1, 3, 4, 5, 6, 50),
+      );
+      expect(parseIsoDate('2001-02-03T04:05:06.12Z')).toBe(
+        Date.UTC(2001, 1, 3, 4, 5, 6, 120),
+      );
+      expect(parseIsoDate('2001-02-03T04:05:06.1Z')).toBe(
+        Date.UTC(2001, 1, 3, 4, 5, 6, 100),
+      );
+    });
   });
 
   describe('offset time zone', () => {
