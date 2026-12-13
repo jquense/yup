@@ -1471,6 +1471,15 @@ let schema = yup.boolean();
 await schema.isValid(true); // => true
 ```
 
+Use `boolean.isTrue()` or `boolean.isFalse()` to validate a value as `true` or
+`false`, respectively. These methods do not make a value required; use
+`.required()` to reject missing values.
+
+```js
+await yup.boolean().isTrue().isValid(false); // => false
+await yup.boolean().isFalse().isValid(false); // => true
+```
+
 ### date
 
 Define a Date schema. By default ISO date strings will parse correctly,
