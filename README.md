@@ -1655,6 +1655,8 @@ If you wish to avoid this behavior do one of the following:
 
 Define the keys of the object and the schemas for said keys.
 
+Pass `noSortEdges` as an array of `[field, dependency]` pairs to omit specific dependencies from field ordering. For example, `[['a', 'b']]` removes the requirement to process `b` before `a`. This does not disable `a`'s condition on `b`, but changing the order can affect which cast value the condition sees.
+
 Note that you can chain `shape` method, which acts like `Object.assign`.
 
 ```ts
