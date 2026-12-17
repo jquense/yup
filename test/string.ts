@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import { describe, it, expect, assert } from 'vitest';
 import * as TestHelpers from './helpers';
 
@@ -29,6 +30,20 @@ describe('String types', () => {
     expect(schema.validateSync(undefined)).toBeUndefined();
     expect(schema.nullable().validateSync(null)).toBeNull();
   });
+
+  it.each([
+    ['trim', 'Ab'],
+    ['lowercase', ' ab '],
+    ['uppercase', ' AB '],
+  ] as const)(
+    'handles a boxed string from another realm with %s',
+    (method, expected) => {
+      const boxed = runInNewContext('new String(" Ab ")');
+      const schema = string().transform(() => boxed);
+
+      expect(schema[method]().validateSync('seed')).toBe(expected);
+    },
+  );
 
   describe('casting', () => {
     let schema = string();

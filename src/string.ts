@@ -55,6 +55,18 @@ export type DateTimeOptions = {
 
 let objStringTag = {}.toString();
 
+// instanceof String does not recognize boxed strings from other realms.
+function isStringTransformValue(value: unknown): boolean {
+  if (typeof value === 'string' || value instanceof String) return true;
+  if (value == null || typeof value !== 'object') return false;
+  try {
+    String.prototype.valueOf.call(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function create(): StringSchema;
 function create<
   T extends string,
@@ -273,9 +285,7 @@ export default class StringSchema<
 
   trim(message = locale.trim) {
     return this.transform((value) =>
-      typeof value === 'string' || value instanceof String
-        ? value.trim()
-        : value,
+      isStringTransformValue(value) ? value.trim() : value,
     ).test({
       message,
       name: 'trim',
@@ -285,9 +295,7 @@ export default class StringSchema<
 
   lowercase(message = locale.lowercase) {
     return this.transform((value) =>
-      typeof value === 'string' || value instanceof String
-        ? value.toLowerCase()
-        : value,
+      isStringTransformValue(value) ? value.toLowerCase() : value,
     ).test({
       message,
       name: 'string_case',
@@ -300,9 +308,7 @@ export default class StringSchema<
 
   uppercase(message = locale.uppercase) {
     return this.transform((value) =>
-      typeof value === 'string' || value instanceof String
-        ? value.toUpperCase()
-        : value,
+      isStringTransformValue(value) ? value.toUpperCase() : value,
     ).test({
       message,
       name: 'string_case',
