@@ -1008,6 +1008,21 @@ describe('Object types', () => {
     expect(() => object().shape(fields, [['a', 'b-c']])).not.toThrow();
   });
 
+  it('preserves dependent defaults when excluded hyphenated edges share a key', () => {
+    const fields = {
+      'b-c': string().default('ready'),
+      a: string().when('b-c', ([value], schema) =>
+        schema.default(value === 'ready' ? 'derived' : 'fallback'),
+      ),
+      'a-b': string().when('c', (_, schema) => schema),
+      c: string(),
+    };
+
+    const schema = object().shape(fields, [['a-b', 'c']]);
+
+    expect(schema.cast({})).toEqual({ a: 'derived', 'b-c': 'ready' });
+  });
+
   it('should use correct default when concating', () => {
     let inst = object({
       other: bool(),
