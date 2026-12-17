@@ -11,6 +11,25 @@ import {
 } from '../src';
 
 describe('String types', () => {
+  it.each([
+    ['trim', 'Ab'],
+    ['lowercase', 'ab'],
+    ['uppercase', 'AB'],
+  ] as const)('validates non-string values with %s', (method, expected) => {
+    const schema = string().typeError('Must be a string')[method]();
+
+    for (const value of [{}, []]) {
+      expect(() => schema.validateSync(value)).toThrow(ValidationError);
+      expect(() => schema.validateSync(value)).toThrow('Must be a string');
+      expect(schema.cast(value, { assert: false })).toBe(value);
+    }
+
+    expect(schema.validateSync(123)).toBe('123');
+    expect(schema.validateSync(Object('Ab'))).toBe(expected);
+    expect(schema.validateSync(undefined)).toBeUndefined();
+    expect(schema.nullable().validateSync(null)).toBeNull();
+  });
+
   describe('casting', () => {
     let schema = string();
 
