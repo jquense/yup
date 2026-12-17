@@ -12,13 +12,21 @@ export default function sortFields(
 ) {
   let edges = [] as Array<[string, string]>;
   let nodes = new Set<string>();
-  let excludes = new Set(excludedEdges.map(([a, b]) => `${a}-${b}`));
+  let excludes = new Map<string, Set<string>>();
+  for (const [from, to] of excludedEdges) {
+    let targets = excludes.get(from);
+    if (!targets) {
+      targets = new Set<string>();
+      excludes.set(from, targets);
+    }
+    targets.add(to);
+  }
 
   function addNode(depPath: string, key: string) {
     let node = split(depPath)[0];
 
     nodes.add(node);
-    if (!excludes.has(`${key}-${node}`)) edges.push([key, node]);
+    if (!excludes.get(key)?.has(node)) edges.push([key, node]);
   }
 
   for (const key of Object.keys(fields)) {

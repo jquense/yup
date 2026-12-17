@@ -994,6 +994,20 @@ describe('Object types', () => {
     }).not.toThrowError();
   });
 
+  it('should only exclude the selected edge when field names contain hyphens', () => {
+    const fields = {
+      'a-b': string().when('c', (_, schema) => schema),
+      c: string(),
+      a: string().when('b-c', (_, schema) => schema),
+      'b-c': string().when('a', (_, schema) => schema),
+    };
+
+    expect(() => object().shape(fields, [['a-b', 'c']])).toThrowError(
+      /Cyclic dependency/,
+    );
+    expect(() => object().shape(fields, [['a', 'b-c']])).not.toThrow();
+  });
+
   it('should use correct default when concating', () => {
     let inst = object({
       other: bool(),
