@@ -941,6 +941,10 @@ defaults are specified. The default value will be cloned on each use, which can 
 for objects and arrays. To avoid this overhead you can also pass a function that returns a new default.
 Note that `null` is considered a separate non-empty value.
 
+Strict validation skips casting, so it does not apply defaults. To apply
+defaults before validating in strict mode, call `schema.cast(value)` explicitly.
+This also runs the schema's transforms before validation.
+
 ```js
 yup.string.default('nothing');
 
