@@ -24,6 +24,7 @@ export function getIn<C = any>(
     schema = schema.resolve({ context, parent, value });
 
     let isTuple = schema.type === 'tuple';
+    let isObjectKey = isArray && schema.type === 'object';
     let idx = isArray ? parseInt(part, 10) : 0;
 
     if (schema.innerType || isTuple) {
@@ -46,7 +47,7 @@ export function getIn<C = any>(
     // in these cases the current part is the next schema and should be processed
     // in this iteration. For cases where the index signature is included this
     // check will fail and we'll handle the `child` part on the next iteration like normal
-    if (!isArray) {
+    if (!isArray || isObjectKey) {
       if (!schema.fields || !schema.fields[part])
         throw new Error(
           `The schema does not contain the path: ${path}. ` +
