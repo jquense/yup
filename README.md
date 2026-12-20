@@ -1040,6 +1040,27 @@ await schema.isValid('jimmy'); // => true
 await schema.isValid(new Date()); // => false
 ```
 
+For options loaded at runtime, validate their IDs and use a message callback to show
+their labels without changing the global locale:
+
+```js
+function dropdownSchema(options) {
+  const labels = options.map(({ label }) => label).join(', ');
+  return yup.string().oneOf(
+    options.map(({ id }) => id),
+    () => `Choose one of: ${labels}`,
+  );
+}
+
+const schema = dropdownSchema([
+  { id: 'a', label: 'Standard delivery' },
+  { id: 'b', label: 'Express delivery' },
+]);
+
+await schema.isValid('b'); // => true
+await schema.validate('other'); // throws "Choose one of: Standard delivery, Express delivery"
+```
+
 #### `Schema.notOneOf(arrayOfValues: Array<any>, message?: string | function)`
 
 Disallow values from a set of values. Values added are removed from `oneOf` values if present.
