@@ -1045,9 +1045,10 @@ their labels without changing the global locale:
 
 ```js
 function dropdownSchema(options) {
+  const labels = options.map(({ label }) => label).join(', ');
   return yup.string().oneOf(
     options.map(({ id }) => id),
-    () => `Choose one of: ${options.map(({ label }) => label).join(', ')}`,
+    () => `Choose one of: ${labels}`,
   );
 }
 
