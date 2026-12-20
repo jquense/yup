@@ -477,6 +477,11 @@ try {
 
 Yup is compatible with [Standard Schema](https://github.com/standard-schema/standard-schema).
 
+Yup's Standard Schema validator (`schema['~standard'].validate(value)`) always
+returns a Promise, even if every rule is synchronous. If an integration gives
+you a choice between synchronous and asynchronous validators, use its
+asynchronous validator with Yup.
+
 ## API
 
 ### `yup`
