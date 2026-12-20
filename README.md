@@ -1120,6 +1120,27 @@ let schema = yup.object({
 await schema.validate({ isBig: false, count: 4 });
 ```
 
+To make a field depend on a value in a sibling object, attach `when()` to the field's parent schema. In this example, `details` and `pricing` are siblings. The condition is evaluated separately for each row.
+
+```js
+const row = yup.object({
+  details: yup.object({ title: yup.string() }),
+  pricing: yup.object({ amount: yup.string() }).when('details.title', {
+    is: (title) => Boolean(title),
+    then: (schema) =>
+      schema.shape({ amount: yup.string().required('Amount is required') }),
+  }),
+});
+
+const schema = yup.object({ rows: yup.array().of(row) });
+await schema.validate({
+  rows: [
+    { details: { title: 'First' }, pricing: { amount: '42' } },
+    { details: { title: '' }, pricing: {} },
+  ],
+});
+```
+
 #### `Schema.test(name: string, message: string | function | any, test: function): Schema`
 
 Adds a test function to the validation chain. Tests are run after any object is cast.
