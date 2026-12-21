@@ -1531,6 +1531,19 @@ Arrays have no default casting behavior.
 Specify the schema of array elements. `of()` is optional and when omitted the array schema will
 not validate its contents.
 
+In TypeScript, the inner schema determines the element type. Use `.defined()` on the inner schema and on the array itself if neither should accept `undefined`.
+
+```ts
+import { array, number, type InferType, type Schema } from 'yup';
+
+const scores = array()
+  .of(number().defined())
+  .defined() satisfies Schema<number[]>;
+type Scores = InferType<typeof scores>; // number[]
+```
+
+`satisfies` checks the output against an existing type without hiding array-specific methods such as `.min()`.
+
 #### `array.json(): this`
 
 Attempt to parse input string values as JSON using [`JSON.parse`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse).
