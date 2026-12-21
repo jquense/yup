@@ -1,7 +1,33 @@
 import type { SchemaRefDescription } from '../schema';
 import Reference from '../Reference';
+import isDate from './isDate';
+
+function sameDate(item: unknown, value: Date) {
+  return isDate(item) && item.getTime() === value.getTime();
+}
 
 export default class ReferenceSet extends Set<unknown | Reference> {
+  static includes(resolved: unknown[], value: unknown) {
+    return (
+      resolved.includes(value) ||
+      (isDate(value) && resolved.some((item) => sameDate(item, value)))
+    );
+  }
+
+  delete(value: unknown) {
+    let removed = super.delete(value);
+    // Chaining and concatenation must remove every matching date.
+    if (isDate(value)) {
+      for (const item of this) {
+        if (sameDate(item, value)) {
+          super.delete(item);
+          removed = true;
+        }
+      }
+    }
+    return removed;
+  }
+
   describe() {
     const description = [] as Array<unknown | SchemaRefDescription>;
 

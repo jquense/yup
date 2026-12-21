@@ -888,7 +888,7 @@ export default abstract class Schema<
         let valids = (this.schema as Schema)._whitelist;
         let resolved = valids.resolveAll(this.resolve);
 
-        return resolved.includes(value)
+        return ReferenceSet.includes(resolved, value)
           ? true
           : this.createError({
               params: {
@@ -918,7 +918,7 @@ export default abstract class Schema<
       test(value) {
         let invalids = (this.schema as Schema)._blacklist;
         let resolved = invalids.resolveAll(this.resolve);
-        if (resolved.includes(value))
+        if (ReferenceSet.includes(resolved, value))
           return this.createError({
             params: {
               values: Array.from(invalids).join(', '),

@@ -200,6 +200,14 @@ describe('Mixed Types ', () => {
     );
   });
 
+  it('should distinguish dates from numbers and other objects', async () => {
+    let inst = mixed().oneOf([new Date(0), { id: 1 }]);
+
+    await expect(inst.isValid(new Date(0))).resolves.toBe(true);
+    await expect(inst.isValid(0)).resolves.toBe(false);
+    await expect(inst.isValid({ id: 1 })).resolves.toBe(false);
+  });
+
   it('should limit values with a ref', async () => {
     let someValues = [1, 2, 3];
     let context = { someValues };

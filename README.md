@@ -1025,6 +1025,7 @@ be used in the `message` argument.
 #### `Schema.oneOf(arrayOfValues: Array<any>, message?: string | function): Schema` Alias: `equals`
 
 Only allow values from set of values. Values added are removed from any `notOneOf` values if present.
+Both `oneOf` and `notOneOf` compare `Date` objects by their timestamps in milliseconds.
 The `${values}` interpolation can be used in the `message` argument. If a ref or refs are provided,
 the `${resolved}` interpolation can be used in the message argument to get the resolved values that were checked
 at validation time.

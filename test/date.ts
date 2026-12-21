@@ -80,6 +80,34 @@ describe('Date types', () => {
     ]);
   });
 
+  it('should compare dates by timestamp in oneOf', async () => {
+    let inst = date().oneOf([new Date(0)]);
+
+    await expect(inst.isValid(new Date(0))).resolves.toBe(true);
+    await expect(inst.isValid('1970-01-01T00:00:00Z')).resolves.toBe(true);
+    await expect(inst.isValid(new Date(1))).resolves.toBe(false);
+  });
+
+  it('should compare resolved dates by timestamp in notOneOf', async () => {
+    let inst = date().notOneOf([ref('$excluded')]);
+    let options = { context: { excluded: new Date(0) } };
+
+    await expect(inst.isValid(new Date(0), options)).resolves.toBe(false);
+    await expect(inst.isValid(new Date(1), options)).resolves.toBe(true);
+  });
+
+  it('should remove equal dates from the opposite set', async () => {
+    let inst = date()
+      .notOneOf([new Date(0), new Date(0)])
+      .oneOf([new Date(0)]);
+
+    expect(inst.describe().notOneOf).toEqual([]);
+    await expect(inst.isValid(new Date(0))).resolves.toBe(true);
+
+    let excluded = inst.concat(date().notOneOf([new Date(0)]));
+    expect(excluded.describe().oneOf).toEqual([]);
+  });
+
   it('should check MIN correctly', () => {
     let min = new Date(2014, 3, 15),
       invalid = new Date(2014, 1, 15),
