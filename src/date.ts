@@ -1,3 +1,4 @@
+import isDate from './util/isDate';
 import { parseIsoDate } from './util/parseIsoDate';
 import { date as locale } from './locale';
 import Ref from './Reference';
@@ -14,9 +15,6 @@ import type {
 import Schema from './schema';
 
 let invalidDate = new Date('');
-
-let isDate = (obj: any): obj is Date =>
-  Object.prototype.toString.call(obj) === '[object Date]';
 
 export function create(): DateSchema;
 export function create<
