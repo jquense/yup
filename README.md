@@ -366,6 +366,17 @@ let badSchema: ObjectSchema<Person> = object({
 });
 ```
 
+For a non-object type, use `Schema<T>`. With `mixed()`, provide the literal union as a type argument; `oneOf()` restricts runtime values but does not infer that union.
+
+```ts
+import { mixed, type Schema } from 'yup';
+
+type Status = 'draft' | 'published';
+const status = mixed<Status>()
+  .oneOf(['draft', 'published'])
+  .required() satisfies Schema<Status>;
+```
+
 ### Extending built-in schema with new methods
 
 You can use TypeScript's interface merging behavior to extend the schema types
