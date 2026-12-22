@@ -124,6 +124,23 @@ export default interface ObjectSchema<
   ): ObjectSchema<TIn, TContext, TDefault, SetFlag<TFlags, 's'>>;
 }
 
+function assignValue(
+  target: Record<string, unknown>,
+  prop: string,
+  value: unknown,
+) {
+  if (prop === '__proto__') {
+    Object.defineProperty(target, prop, {
+      value,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
+  } else {
+    target[prop] = value;
+  }
+}
+
 export default class ObjectSchema<
   TIn extends Maybe<AnyObject>,
   TContext = AnyObject,
@@ -209,10 +226,10 @@ export default class ObjectSchema<
             : inputValue;
 
         if (fieldValue !== undefined) {
-          intermediateValue[prop] = fieldValue;
+          assignValue(intermediateValue, prop, fieldValue);
         }
       } else if (exists && !strip) {
-        intermediateValue[prop] = inputValue;
+        assignValue(intermediateValue, prop, inputValue);
       }
 
       if (
@@ -283,7 +300,7 @@ export default class ObjectSchema<
 
   clone(spec?: Partial<ObjectSchemaSpec>): this {
     const next = super.clone(spec);
-    next.fields = { ...this.fields };
+    next.fields = Object.assign(Object.create(null), this.fields);
     next._nodes = this._nodes;
     next._excludedEdges = this._excludedEdges;
     next._sortErrors = this._sortErrors;
@@ -362,7 +379,7 @@ export default class ObjectSchema<
     excludedEdges?: readonly [string, string][],
   ): ObjectSchema<TInNext, TContext, TDefaultNext, TFlags> {
     let next = this.clone() as any;
-    next.fields = shape;
+    next.fields = Object.assign(Object.create(null), shape);
 
     next._nodes = sortFields(shape, excludedEdges);
     next._sortErrors = sortByKeyOrder(Object.keys(shape));
