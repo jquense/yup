@@ -415,6 +415,27 @@ describe('Object types', () => {
     ]);
   });
 
+  it('should handle unknown keys that collide with Object.prototype members', async () => {
+    const inst = object({ prop: mixed() });
+
+    await expect(
+      inst.validate({ prop: 1, toString: 'x', constructor: 'y' }),
+    ).resolves.toEqual({ prop: 1, toString: 'x', constructor: 'y' });
+
+    const input = JSON.parse('{"prop":1,"__proto__":{"polluted":true}}');
+    const result: any = await inst.validate(input);
+    expect(Object.prototype.hasOwnProperty.call(result, '__proto__')).toBe(
+      true,
+    );
+    expect(result.__proto__).toEqual({ polluted: true });
+    expect(({} as any).polluted).toBeUndefined();
+    await expect(
+      inst.noUnknown().validate(input, { strict: true }),
+    ).rejects.toThrowError(
+      /__proto__/,
+    );
+  });
+
   it('should work with noUnknown override', async () => {
     let inst = object()
       .shape({
