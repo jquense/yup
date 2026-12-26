@@ -111,7 +111,7 @@ export default class TupleSchema<
 
     let isChanged = false;
     const castArray = types.map((type, idx) => {
-      const castElement = type.cast(value[idx], {
+      const castElement = options.__validating && (type as any).spec.strict ? value[idx] : type.cast(value[idx], {
         ...options,
         path: `${options.path || ''}[${idx}]`,
         parent: value,
@@ -132,7 +132,7 @@ export default class TupleSchema<
     panic: (err: Error, value: unknown) => void,
     next: (err: ValidationError[], value: unknown) => void,
   ) {
-    let itemTypes = this.spec.types;
+    options.__validating = true; let itemTypes = this.spec.types;
 
     super._validate(_value, options, panic, (tupleErrors, value) => {
       // intentionally not respecting recursive

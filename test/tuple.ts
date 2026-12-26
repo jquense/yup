@@ -1,5 +1,5 @@
 import { describe, it, expect, test } from 'vitest';
-import { string, number, object, tuple, mixed } from '../src';
+import { string, number, object, tuple, mixed, array } from '../src';
 
 describe('Array types', () => {
   describe('casting', () => {
@@ -124,5 +124,16 @@ describe('Array types', () => {
         'this tuple value has too many items, expected a length of 2 but got 3 for value',
       );
     });
+  });
+});
+
+describe('strict elements', () => {
+  it('tuple rejects castable values for strict elements', async () => {
+    await expect(tuple([number().strict()]).validate(['5'])).rejects.toThrow();
+    expect(tuple([number().strict()]).cast(['5'])).toEqual([5]);
+  });
+  it('array rejects castable values for strict elements', async () => {
+    await expect(array().of(number().strict()).validate(['5'])).rejects.toThrow();
+    expect(array().of(number().strict()).cast(['5'])).toEqual([5]);
   });
 });

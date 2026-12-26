@@ -79,7 +79,7 @@ export default class ArraySchema<
 
     let isChanged = false;
     const castArray = value.map((v, idx) => {
-      const castElement = this.innerType!.cast(v, {
+      const castElement = _opts.__validating && (this.innerType as any).spec.strict ? v : this.innerType!.cast(v, {
         ..._opts,
         path: `${_opts.path || ''}[${idx}]`,
         parent: value,
@@ -108,7 +108,7 @@ export default class ArraySchema<
   ) {
     // let sync = options.sync;
     // let path = options.path;
-    let innerType = this.innerType;
+    options.__validating = true; let innerType = this.innerType;
     // let endEarly = options.abortEarly ?? this.spec.abortEarly;
     let recursive = options.recursive ?? this.spec.recursive;
 
