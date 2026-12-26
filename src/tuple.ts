@@ -111,14 +111,20 @@ export default class TupleSchema<
 
     let isChanged = false;
     const castArray = types.map((type, idx) => {
-      const castElement = type.cast(value[idx], {
+      const innerOptions = {
         ...options,
         path: `${options.path || ''}[${idx}]`,
         parent: value,
         originalValue: value[idx],
         value: value[idx],
         index: idx,
-      });
+      };
+      if (options.__validating) {
+        type = type.resolve(innerOptions);
+        if (type instanceof Schema && type.spec.strict) return value[idx];
+      }
+
+      const castElement = type.cast(value[idx], innerOptions);
       if (castElement !== value[idx]) isChanged = true;
       return castElement;
     });
@@ -132,6 +138,7 @@ export default class TupleSchema<
     panic: (err: Error, value: unknown) => void,
     next: (err: ValidationError[], value: unknown) => void,
   ) {
+    options.__validating = true;
     let itemTypes = this.spec.types;
 
     super._validate(_value, options, panic, (tupleErrors, value) => {

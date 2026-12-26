@@ -72,6 +72,23 @@ describe('Array types', () => {
   });
 
   describe('validation', () => {
+    it('respects strict elements during validation but still allows explicit casts', () => {
+      const pair = tuple([number().strict(), number()]);
+
+      expect(pair.isValidSync(['5', '6'])).toBe(false);
+      expect(pair.validateSync([5, '6'])).toEqual([5, 6]);
+      expect(pair.cast(['5', '6'])).toEqual([5, 6]);
+    });
+
+    it('resolves conditional strictness before casting an element', async () => {
+      const schema = tuple([
+        number().when('$strict', { is: true, then: (s) => s.strict() }),
+      ]);
+
+      expect(await schema.isValid(['5'], { context: { strict: true } })).toBe(false);
+      expect(await schema.validate(['5'])).toEqual([5]);
+    });
+
     test.each([
       ['required', undefined, tuple([mixed()]).required()],
       ['required', null, tuple([mixed()]).required()],
