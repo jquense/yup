@@ -851,10 +851,8 @@ Takes the same options as `validateSync()` and has the same caveats around async
 #### `Schema.cast(value: any, options = {}): InferType<Schema>`
 
 Attempts to coerce the passed in value to a value that matches the schema. For example: `'5'` will
-cast to `5` when using the `number()` type. Failed casts generally return `null`, but may also
-return results like `NaN` and unexpected strings.
-
-Provide `options` to more specifically control the behavior of `validate`.
+cast to `5` when using the `number()` type. By default, `cast` throws a `TypeError` if the result doesn't
+match the schema's type. Pass `{ assert: false }` to return the result without this check.
 
 ```js
 interface CastOptions<TContext extends {}> {
@@ -1416,9 +1414,14 @@ let schema = yup.number();
 await schema.isValid(10); // => true
 ```
 
-The default `cast` logic of `number` is: [`parseFloat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseFloat).
+For string inputs, `number()` removes whitespace and converts the entire string
+to a number. An empty string or a value with trailing text fails the cast.
 
-Failed casts return `NaN`.
+```js
+schema.cast(' 12.5 '); // => 12.5
+schema.cast('12px', { assert: false }); // => NaN
+schema.cast('12px'); // throws TypeError
+```
 
 #### `number.min(limit: number | Ref, message?: string | function): Schema`
 
