@@ -40,6 +40,7 @@ export function getIn<C = any>(
       parent = value;
       value = value && value[idx];
       schema = isTuple ? schema.spec.types[idx] : schema.innerType!;
+      if (!isArray) schema = schema.resolve({ context, parent, value });
     }
 
     // sometimes the array index part of a path doesn't exist: "nested.arr.child"

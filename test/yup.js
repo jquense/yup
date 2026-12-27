@@ -186,6 +186,18 @@ describe('Yup', function () {
     ).rejects.toThrowError(/one of the following/);
   });
 
+  it('resolves lazy array items when the index is implicit', () => {
+    const price = number();
+    const item = lazy((value) =>
+      value.type === 'product' ? object({ price }) : object({ name: string() }),
+    );
+    const schema = object({ items: array(item) });
+    const value = { items: [{ type: 'product', price: 5 }] };
+
+    expect(reach(schema, 'items[0].price', value)).toBe(price);
+    expect(reach(schema, 'items.price', value)).toBe(price);
+  });
+
   it('should reach through lazy', async () => {
     let types = {
       1: object({ foo: string() }),
