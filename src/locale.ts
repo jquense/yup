@@ -1,15 +1,17 @@
 import printValue from './util/printValue';
-import { Message } from './types';
+import type { ExtraParams, ISchema, Message } from './types';
 import ValidationError from './ValidationError';
 
+type BaseMessage = Message<{}>;
+
 export interface MixedLocale {
-  default?: Message;
-  required?: Message;
+  default?: BaseMessage;
+  required?: BaseMessage;
   oneOf?: Message<{ values: any }>;
   notOneOf?: Message<{ values: any }>;
-  notNull?: Message;
-  notType?: Message;
-  defined?: Message;
+  notNull?: BaseMessage;
+  notType?: BaseMessage;
+  defined?: BaseMessage;
 }
 
 export interface StringLocale {
@@ -20,12 +22,12 @@ export interface StringLocale {
   email?: Message<{ regex: RegExp }>;
   url?: Message<{ regex: RegExp }>;
   uuid?: Message<{ regex: RegExp }>;
-  datetime?: Message;
-  datetime_offset?: Message;
+  datetime?: Message<{ regex: RegExp }>;
+  datetime_offset?: Message<{ allowOffset?: boolean }>;
   datetime_precision?: Message<{ precision: number }>;
-  trim?: Message;
-  lowercase?: Message;
-  uppercase?: Message;
+  trim?: BaseMessage;
+  lowercase?: BaseMessage;
+  uppercase?: BaseMessage;
 }
 
 export interface NumberLocale {
@@ -35,7 +37,7 @@ export interface NumberLocale {
   moreThan?: Message<{ more: number }>;
   positive?: Message<{ more: number }>;
   negative?: Message<{ less: number }>;
-  integer?: Message;
+  integer?: BaseMessage;
 }
 
 export interface DateLocale {
@@ -55,11 +57,11 @@ export interface ArrayLocale {
 }
 
 export interface TupleLocale {
-  notType?: Message;
+  notType?: Message<ExtraParams & { spec: { types: ISchema<any>[] } }>;
 }
 
 export interface BooleanLocale {
-  isValue?: Message;
+  isValue?: BaseMessage;
 }
 
 export interface LocaleObject {

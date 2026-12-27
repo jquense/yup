@@ -9,6 +9,7 @@ import {
   mixed,
   bool,
   reach,
+  setLocale,
   addMethod,
   Schema,
 } from '../../src';
@@ -1086,5 +1087,36 @@ addMethod: {
 
   addMethod(string, 'foo', function () {
     return this.clone();
+  });
+}
+
+setLocale: {
+  setLocale({
+    mixed: {
+      required: (params) => {
+        // $ExpectType string
+        params.path;
+        return params.label;
+      },
+    },
+    string: {
+      min: (params) => {
+        // $ExpectType number
+        params.min;
+        return params.path;
+      },
+      datetime_offset: (params) => {
+        // $ExpectType boolean | undefined
+        params.allowOffset;
+        return params.path;
+      },
+    },
+    tuple: {
+      notType: (params) => {
+        // $ExpectType number
+        params.spec.types.length;
+        return params.path;
+      },
+    },
   });
 }
