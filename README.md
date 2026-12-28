@@ -366,6 +366,15 @@ let badSchema: ObjectSchema<Person> = object({
 });
 ```
 
+Use `ObjectSchema<Person>` when you need object methods such as `omit()` or
+`pick()`. Annotating the same value as `Schema<Person>` hides those methods
+from TypeScript. For example, you can derive a second schema from the one above:
+
+```ts
+const withoutAge = schema.omit(['age']);
+const person = withoutAge.validateSync({ name: 'Sam', sex: null });
+```
+
 ### Extending built-in schema with new methods
 
 You can use TypeScript's interface merging behavior to extend the schema types
