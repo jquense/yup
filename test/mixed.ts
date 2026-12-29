@@ -1278,4 +1278,16 @@ describe('Mixed Types ', () => {
       ).toBe(true);
     });
   });
+  it('applies stripUnknown to the object selected by validateAt', async () => {
+    const schema = object({
+      profile: object({ name: string().required() }),
+    });
+    const value = { profile: { name: 'Ada', extra: true }, other: true };
+    await expect(schema.validateAt('profile', value, { stripUnknown: true }))
+      .resolves.toEqual({ name: 'Ada' });
+    await expect(schema.validateAt('profile.name', value, { stripUnknown: true }))
+      .resolves.toBe('Ada');
+    expect(value.profile.extra).toBe(true);
+  });
+
 });

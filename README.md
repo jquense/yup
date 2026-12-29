@@ -831,6 +831,22 @@ await schema.validateAt('foo[0].bar', rootValue); // => ValidationError: must be
 await schema.validateAt('foo[1].bar', rootValue); // => '1'
 ```
 
+When validating a path, options apply to the schema at that path. To strip
+unknown keys from an object, select the object itself and pass `stripUnknown`:
+
+```js
+const schema = object({
+  profile: object({name: string().required()}),
+});
+
+await schema.validateAt('profile', {
+  profile: {name: 'Ada', extra: true},
+}, {stripUnknown: true}); // => { name: 'Ada' }
+```
+
+Validating `profile.name` returns the name and does not transform the containing
+object. To strip keys from the entire result, use `validate` on the root schema.
+
 #### `Schema.validateSyncAt(path: string, value: any, options?: object): InferType<Schema>`
 
 Same as `validateAt` but synchronous.
