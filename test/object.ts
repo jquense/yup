@@ -994,6 +994,51 @@ describe('Object types', () => {
     }).not.toThrowError();
   });
 
+  it('should not collide excluded edges across hyphenated field names', () => {
+    expect(() => {
+      object().shape(
+        {
+          'a-b': string().when('c', ([v], schema) =>
+            v == null ? schema.required() : schema,
+          ),
+          c: string().when('a-b', ([v], schema) =>
+            v == null ? schema.required() : schema,
+          ),
+          a: string().when('b-c', ([v], schema) =>
+            v == null ? schema.required() : schema,
+          ),
+          'b-c': string().when('a', ([v], schema) =>
+            v == null ? schema.required() : schema,
+          ),
+        },
+        [['a-b', 'c']],
+      );
+    }).toThrowError('Cyclic dependency');
+
+    const ordered = object().shape(
+      {
+        'b-c': number(),
+        a: number().when('b-c', ([bc], schema) =>
+          schema.default(() => (bc as number) + 1),
+        ),
+        'a-b': string().when('c', ([v], schema) =>
+          v == null ? schema.required() : schema,
+        ),
+        c: string().when('a-b', ([v], schema) =>
+          v == null ? schema.required() : schema,
+        ),
+      },
+      [['a-b', 'c']],
+    );
+
+    expect(ordered.cast({ 'b-c': '10', 'a-b': 'x', c: 'y' })).toEqual({
+      'b-c': 10,
+      a: 11,
+      'a-b': 'x',
+      c: 'y',
+    });
+  });
+
   it('should use correct default when concating', () => {
     let inst = object({
       other: bool(),
