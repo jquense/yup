@@ -1,7 +1,16 @@
-import { forEach } from 'property-expr';
+import { forEach, split } from 'property-expr';
 import type Reference from '../Reference';
 import type { InferType, ISchema } from '../types';
 import type { Get } from 'type-fest';
+
+// property-expr splits on every dot, even inside a quoted field name.
+function splitPath(path: string) {
+  if (!path.includes('["') && !path.includes("['")) return path;
+
+  return path
+    .split(/\[("[^"]*"|'[^']*')\]/)
+    .flatMap((part, i) => (i % 2 ? [part] : split(part)));
+}
 
 export function getIn<C = any>(
   schema: any,
@@ -18,7 +27,7 @@ export function getIn<C = any>(
   // root path: ''
   if (!path) return { parent, parentPath: path, schema };
 
-  forEach(path, (_part, isBracket, isArray) => {
+  forEach(splitPath(path), (_part, isBracket, isArray) => {
     let part = isBracket ? _part.slice(1, _part.length - 1) : _part;
 
     schema = schema.resolve({ context, parent, value });

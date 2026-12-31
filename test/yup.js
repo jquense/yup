@@ -91,6 +91,30 @@ describe('Yup', function () {
     expect(parent).toBe(value.nested.arr);
   });
 
+  it('can validate a dotted key using its validation error path', async () => {
+    const field = string().required();
+    const schema = object({ rates: object({ 1.5: field }) });
+    const value = { rates: { 1.5: 'ok' } };
+    const error = await schema.validate({ rates: {} }).catch((err) => err);
+
+    expect(error.path).toBe('rates["1.5"]');
+    expect(schema.validateSyncAt(error.path, value)).toBe('ok');
+    await expect(schema.validateAt(error.path, value)).resolves.toBe('ok');
+    expect(reach(schema, error.path)).toBe(field);
+  });
+
+  it('keeps quoted dotted keys distinct from nested fields and indices', () => {
+    const field = string();
+    const schema = object({
+      'a.b': array().of(object({ 'c.d': field })),
+      a: object({ b: number() }),
+    });
+
+    expect(reach(schema, '["a.b"][0]["c.d"]')).toBe(field);
+    expect(reach(schema, "['a.b'][0]['c.d']")).toBe(field);
+    expect(reach(schema, 'a.b')).toBe(schema.fields.a.fields.b);
+  });
+
   it('should REACH correctly', async () => {
     let num = number();
     let shape = object({ num });
