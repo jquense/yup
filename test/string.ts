@@ -53,6 +53,13 @@ describe('String types', () => {
       expect(schema.trim().cast(' 3  ')).toBe('3');
     });
 
+    it('should apply transforms when explicitly casting a strict schema', () => {
+      const schema = string().trim().strict();
+
+      expect(schema.cast(' x ')).toBe('x');
+      expect(() => schema.validateSync(' x ')).toThrow(ValidationError);
+    });
+
     it('should transform to lowercase', () => {
       expect(schema.lowercase().cast('HellO JohN')).toBe('hello john');
     });
