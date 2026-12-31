@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable no-unused-labels */
+import { expectTypeOf } from 'vitest';
 import {
   array,
   number,
@@ -1087,4 +1088,14 @@ addMethod: {
   addMethod(string, 'foo', function () {
     return this.clone();
   });
+
+  addMethod(string, 'ensured', function () {
+    return this.ensure().required();
+  });
+}
+
+String_ensure: {
+  const schema = string<string, { prefix: string }>().ensure();
+
+  expectTypeOf(schema.__context).toEqualTypeOf<{ prefix: string }>();
 }
