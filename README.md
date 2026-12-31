@@ -108,7 +108,7 @@ let parsedUser = await userSchema.validate(
     - [`Schema.isValidSync(value: any, options?: object): boolean`](#schemaisvalidsyncvalue-any-options-object-boolean)
     - [`Schema.cast(value: any, options = {}): InferType<Schema>`](#schemacastvalue-any-options---infertypeschema)
     - [`Schema.isType(value: any): value is InferType<Schema>`](#schemaistypevalue-any-value-is-infertypeschema)
-    - [`Schema.strict(enabled: boolean = false): Schema`](#schemastrictenabled-boolean--false-schema)
+    - [`Schema.strict(enabled: boolean = true): Schema`](#schemastrictenabled-boolean--true-schema)
     - [`Schema.strip(enabled: boolean = true): Schema`](#schemastripenabled-boolean--true-schema)
     - [`Schema.withMutation(builder: (current: Schema) => void): void`](#schemawithmutationbuilder-current-schema--void-void)
     - [`Schema.default(value: any): Schema`](#schemadefaultvalue-any-schema)
@@ -876,10 +876,17 @@ Runs a type check against the passed in `value`. It returns true if it matches,
 it does not cast the value. When `nullable()` is set `null` is considered a valid value of the type.
 You should use `isType` for all Schema type checks.
 
-#### `Schema.strict(enabled: boolean = false): Schema`
+#### `Schema.strict(enabled: boolean = true): Schema`
 
-Sets the `strict` option to `true`. Strict schemas skip coercion and transformation attempts,
-validating the value "as is".
+Strict validation skips coercion and all transforms, so validation tests run against the input as given.
+Calling `cast()` explicitly still applies transforms, even on a strict schema.
+
+```js
+const schema = string().trim().strict();
+
+schema.cast(' x '); // 'x'
+schema.validateSync(' x '); // throws a ValidationError because the input is untrimmed
+```
 
 #### `Schema.strip(enabled: boolean = true): Schema`
 
