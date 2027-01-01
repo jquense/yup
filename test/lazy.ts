@@ -1,10 +1,30 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { lazy, object, mixed, ValidationError } from '../src';
+import { array, lazy, object, mixed, ValidationError } from '../src';
 
 describe('lazy', function () {
   it('should throw on a non-schema value', () => {
     // @ts-expect-error testing incorrect usage
     expect(() => lazy(() => undefined).validateSync(undefined)).toThrowError();
+  });
+
+  it('should report deeply nested recursive input as a validation error', async () => {
+    const node: any = array().of(lazy(() => node));
+    let value: any = [];
+    for (let i = 0; i < 500; i++) value = [value];
+
+    await expect(node.isValid(value)).resolves.toBe(false);
+    await expect(node.validate(value)).rejects.toBeInstanceOf(ValidationError);
+    expect(() => node.validateSync(value)).toThrowError(ValidationError);
+    expect(node.isValidSync(value)).toBe(false);
+  });
+
+  it('should not convert other RangeErrors into validation errors', async () => {
+    const schema = mixed().test('boom', 'boom', () => {
+      throw new RangeError('invalid range');
+    });
+
+    await expect(schema.validate(1)).rejects.toBeInstanceOf(RangeError);
+    expect(() => schema.validateSync(1)).toThrowError(RangeError);
   });
 
   describe('mapper', () => {

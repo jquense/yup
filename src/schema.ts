@@ -41,6 +41,10 @@ import {
   type StandardSchemaProps,
 } from './standardSchema';
 
+function isStackOverflowError(err: unknown): err is RangeError {
+  return err instanceof RangeError && /stack|recursion/i.test(err.message);
+}
+
 export type SchemaSpec<TDefault> = {
   coerce: boolean;
   nullable: boolean;
@@ -575,29 +579,43 @@ export default abstract class Schema<
     let disableStackTrace =
       options?.disableStackTrace ?? schema.spec.disableStackTrace;
 
-    return new Promise((resolve, reject) =>
-      schema._validate(
-        value,
-        options,
-        (error, parsed) => {
-          if (ValidationError.isError(error)) error.value = parsed;
-          reject(error);
-        },
-        (errors, validated) => {
-          if (errors.length)
-            reject(
-              new ValidationError(
-                errors!,
-                validated,
+    return new Promise((resolve, reject) => {
+      try {
+        schema._validate(
+          value,
+          options,
+          (error, parsed) => {
+            if (ValidationError.isError(error)) error.value = parsed;
+            reject(error);
+          },
+          (errors, validated) => {
+            if (errors.length)
+              reject(
+                new ValidationError(
+                  errors!,
+                  validated,
+                  undefined,
+                  undefined,
+                  disableStackTrace,
+                ),
+              );
+            else resolve(validated as this['__outputType']);
+          },
+        );
+      } catch (err) {
+        reject(
+          isStackOverflowError(err)
+            ? new ValidationError(
+                err.message,
+                value,
                 undefined,
                 undefined,
                 disableStackTrace,
-              ),
-            );
-          else resolve(validated as this['__outputType']);
-        },
-      ),
-    );
+              )
+            : err,
+        );
+      }
+    });
   }
 
   validateSync(
@@ -609,25 +627,37 @@ export default abstract class Schema<
     let disableStackTrace =
       options?.disableStackTrace ?? schema.spec.disableStackTrace;
 
-    schema._validate(
-      value,
-      { ...options, sync: true },
-      (error, parsed) => {
-        if (ValidationError.isError(error)) error.value = parsed;
-        throw error;
-      },
-      (errors, validated) => {
-        if (errors.length)
-          throw new ValidationError(
-            errors!,
-            value,
-            undefined,
-            undefined,
-            disableStackTrace,
-          );
-        result = validated;
-      },
-    );
+    try {
+      schema._validate(
+        value,
+        { ...options, sync: true },
+        (error, parsed) => {
+          if (ValidationError.isError(error)) error.value = parsed;
+          throw error;
+        },
+        (errors, validated) => {
+          if (errors.length)
+            throw new ValidationError(
+              errors!,
+              value,
+              undefined,
+              undefined,
+              disableStackTrace,
+            );
+          result = validated;
+        },
+      );
+    } catch (err) {
+      if (isStackOverflowError(err))
+        throw new ValidationError(
+          err.message,
+          value,
+          undefined,
+          undefined,
+          disableStackTrace,
+        );
+      throw err;
+    }
 
     return result;
   }
